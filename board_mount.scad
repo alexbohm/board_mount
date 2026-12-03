@@ -23,12 +23,6 @@ module post_hole(x, y, height, diameter, hole_diameter, nut_size){
 }
 
 
-
-// cube([x, y, thickness]);
-
-$fn = 50;
-// color("green") translate([0,0,5]) cube([x, y, thickness]);
-
 module rounded_rect(width, height, thickness, radius){
 linear_extrude(height = thickness){
     hull(){
@@ -42,8 +36,11 @@ linear_extrude(height = thickness){
 
 function gen_post(hole_size, nut_size, post_diameter, post_height, coords) = [hole_size, nut_size, post_diameter, post_height, coords];
 
-width = 50;
-height = 25;
+// Make cylinders smoother.
+$fn = 50;
+
+width = 120;
+height = 120;
 corner_radius = 5;
 bottom_thickness = 1.5;
 wall_thickness = 2;
@@ -54,16 +51,16 @@ y_offset = -10;
 
 // List of posts to add to the tray.
 posts = [
-    gen_post(hole_size = 3, nut_size = 5.5, post_diameter = 8, post_height = 10, coords = [[0,0], [10,0], [0,10], [10,10]]),
+    gen_post(hole_size = 3, nut_size = 5.5, post_diameter = 8, post_height = 10, coords = [[0,0], [100,0], [0,100], [100,100]]),
 ];
 
-union(){
-    difference(){
+difference(){
+    union(){
         translate([x_offset, y_offset, 0]) difference(){
             rounded_rect(width,height, bottom_thickness+wall_height, corner_radius);
             translate([wall_thickness,wall_thickness,bottom_thickness]) rounded_rect(width - 2*wall_thickness,height - 2*wall_thickness, wall_height, corner_radius-wall_thickness);
         }
-        for (post = posts) for(l = post[4]) post_hole(l[0], l[1], post[3], post[2], post[0], post[1]);
+        for (post = posts) for(l = post[4]) post(l[0], l[1], post[3], post[2], post[0], post[1]);
     }
-    for (post = posts) for(l = post[4]) post(l[0], l[1], post[3], post[2], post[0], post[1]);
+    for (post = posts) for(l = post[4]) post_hole(l[0], l[1], post[3], post[2], post[0], post[1]);
 }
