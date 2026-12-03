@@ -22,6 +22,18 @@ module post_hole(x, y, height, diameter, hole_diameter, nut_size){
     }
 }
 
+module cable_bridge(x,y,z,length=10,width=5,height=5) {
+    post_length = 2;
+    bridge_height = 2;
+    translate([x,y,z]) translate([-(length+post_length*2)/2, -width/2, 0]) union(){
+        // Posts.
+        translate([0,0,0]) cube([post_length,width,height-bridge_height]);
+        translate([length + post_length,0,0]) cube([post_length,width,height-bridge_height]);
+        // Top bridge.
+        translate([0,0,height-bridge_height]) cube([length+post_length*2,width,bridge_height]);
+    }
+}
+
 
 module rounded_rect(width, height, thickness, radius){
 linear_extrude(height = thickness){
@@ -39,15 +51,15 @@ function gen_post(hole_size, nut_size, post_diameter, post_height, coords) = [ho
 // Make cylinders smoother.
 $fn = 50;
 
-width = 120;
-height = 120;
+width = 200;
+height = 200;
 corner_radius = 5;
 bottom_thickness = 1.5;
 wall_thickness = 2;
 wall_height = 2;
 // Tray edge to 0,0.
-x_offset = -10;
-y_offset = -10;
+x_offset = -50;
+y_offset = -50;
 
 // List of posts to add to the tray.
 posts = [
@@ -64,3 +76,5 @@ difference(){
     }
     for (post = posts) for(l = post[4]) post_hole(l[0], l[1], post[3], post[2], post[0], post[1]);
 }
+
+cable_bridge(-25,0,bottom_thickness);
